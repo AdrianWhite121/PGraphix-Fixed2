@@ -16,7 +16,7 @@ export function registerInteractionHandler(client) {
 
       if (interaction.isButton() && interaction.customId.startsWith("qc_")) return await handleQualityButton(interaction, client);
       if (interaction.isModalSubmit() && interaction.customId === "qc_submit") return await handleQualitySubmit(interaction, client);
-      if (interaction.isStringSelectMenu() && interaction.customId === "ticket_select") return await createTicket(interaction, client);
+      if (interaction.isStringSelectMenu() && interaction.customId === "ticket_select") return await createTicket(interaction);
 
       if (interaction.isButton() && interaction.customId === "ticket_close") return await closeTicket(interaction, client);
 

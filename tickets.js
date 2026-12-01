@@ -458,37 +458,45 @@ export async function postTicketMenu(interaction) {
   await interaction.reply({ content: "Ticket menu posted.", ephemeral: true });
 }
 
-export async function createTicket(interaction, client) {
+export async function createTicket(interaction) {
   const type = interaction.values[0];
   const config = ticketTypes[type];
-  if (!config) return replySafe(interaction, { content: "Unknown ticket type.", ephemeral: true });
+  if (!Object.hasOwn(ticketTypes, type)) return replySafe(interaction, { content: "Unknown ticket type.", ephemeral: true });
 
-  if (ticketQuestions[type]) {
-    const modal = new ModalBuilder().setCustomId(`ticket_questions:${type}`).setTitle(`${config.label} Questions`);
-    modal.addComponents(...ticketQuestions[type].map((question, index) =>
-      new ActionRowBuilder().addComponents(new TextInputBuilder()
-        .setCustomId(`answer_${index}`)
-        .setLabel(question)
-        .setStyle(question === "Details" ? TextInputStyle.Paragraph : TextInputStyle.Short)
-        .setMaxLength(1024)
-        .setRequired(true))));
-    return interaction.showModal(modal);
+  const modal = new ModalBuilder().setCustomId(`ticket_questions:${type}`).setTitle(`${config.label} Questions`);
+  for (const [index, question] of (ticketQuestions[type] ?? []).entries()) {
+    modal.addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder()
+      .setCustomId(`answer_${index}`)
+      .setLabel(question)
+      .setStyle(question === "Details" ? TextInputStyle.Paragraph : TextInputStyle.Short)
+      .setMaxLength(1024)
+      .setRequired(true)));
   }
-
-  return openTicket(interaction, client, type);
+  modal.addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder()
+    .setCustomId("contact_email")
+    .setLabel("Email address")
+    .setPlaceholder("you@example.com")
+    .setStyle(TextInputStyle.Short)
+    .setMaxLength(254)
+    .setRequired(true)));
+  return interaction.showModal(modal);
 }
 
 export async function handleTicketModal(interaction, client) {
   const type = interaction.customId.slice("ticket_questions:".length);
-  if (!ticketQuestions[type]) return replySafe(interaction, { content: "Unknown ticket type.", ephemeral: true });
-  const answers = ticketQuestions[type].map((question, index) => ({
+  if (!Object.hasOwn(ticketTypes, type)) return replySafe(interaction, { content: "Unknown ticket type.", ephemeral: true });
+  const email = interaction.fields.fields.get("contact_email")?.value?.trim() ?? "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return replySafe(interaction, { content: "Please open the ticket form again and enter an email address, such as you@example.com.", ephemeral: true });
+  }
+  const answers = (ticketQuestions[type] ?? []).map((question, index) => ({
     name: question,
     value: interaction.fields.getTextInputValue(`answer_${index}`)
   }));
-  return openTicket(interaction, client, type, answers);
+  return openTicket(interaction, client, type, answers, email);
 }
 
-async function openTicket(interaction, client, type, answers = []) {
+async function openTicket(interaction, client, type, answers, email) {
   const config = ticketTypes[type];
 
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
@@ -539,6 +547,7 @@ async function openTicket(interaction, client, type, answers = []) {
     .setTimestamp();
 
   if (answers.length) embed.addFields(answers);
+  embed.addFields({ name: "Email address", value: email });
   const openingMessage = await channel.send({
     content: `${interaction.user} <@&${ids.ticketPingRole}>`,
     allowedMentions: { users: [interaction.user.id], roles: [ids.ticketPingRole] },
