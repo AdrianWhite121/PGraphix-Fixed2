@@ -6,7 +6,7 @@ export async function postReactionRoles(interaction) {
   if (!channel?.isTextBased()) return interaction.reply({ content: "Reaction-role channel could not be found.", ephemeral: true });
 
   const embed = new EmbedBuilder()
-    .setColor(0x2B2D31)
+    .setColor(0x0049fd)
     .setTitle("Reaction Roles")
     .setDescription("Click the button below to gain or remove the WIP Ping role.");
 
