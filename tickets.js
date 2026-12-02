@@ -449,9 +449,9 @@ export async function addUserToTicket(interaction) {
 
 export async function postTicketMenu(interaction) {
   const embed = new EmbedBuilder()
-    .setColor(0x00008B )
-    .setTitle("Commission Tickets")
-    .setDescription("To create a ticket use the menu below.")
+    .setColor(0x0049fd)
+    .setTitle("PGraphix Studio | Ticket Center")
+    .setDescription("If you wish to order a commission, order a product, or need support, this is the place to go! Select the desired ticket type from the dropdown menu!")
     .setFooter({ text: "PG Studios" });
 
   await interaction.channel.send({ embeds: [embed], components: [ticketMenuRow()] });
