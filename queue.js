@@ -93,7 +93,7 @@ async function performQueueUpdate(client) {
     const embed = new EmbedBuilder()
       .setTitle("📋 Commission Queue")
       .setDescription(`${descriptionHeader}\n\n**Total Active Tickets:** ${total}\n\n${sections.join("\n\n")}`)
-      .setColor(0x00008B)
+      .setColor(0x0049fd)
       .setTimestamp();
 
     const queueChannel = guild.channels.cache.get(ids.queueChannel) || await guild.channels.fetch(ids.queueChannel);
