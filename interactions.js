@@ -1,3 +1,4 @@
+
 import { handleQualityButton, handleQualitySubmit } from "./qualityControl.js";
 import { hasStaffRole, replySafe } from "./permissions.js";
 import { addUserToTicket, changeTicketStatus, claimTicket, closeTicket, createTicket, handleTicketModal, postTicketMenu, renameChannel, unclaimTicket } from "./tickets.js";
@@ -10,6 +11,13 @@ import { COMMISSION_MODAL_PREFIX, handleCommissionCommand, handleCommissionModal
 export function registerInteractionHandler(client) {
   client.on("interactionCreate", async (interaction) => {
     try {
+
+      // PGScamCatcher is handled separately in index.js.
+      if (
+        interaction.isChatInputCommand() &&
+        interaction.commandName === "scamcatcher"
+      ) return;
+
       if (interaction.isButton() && interaction.customId === "tos_agree") {
         return await agreeToTerms(interaction);
       }
