@@ -28,6 +28,33 @@ const brand = () => new EmbedBuilder()
     .setFooter({ text: 'PGraphix Studio, LLC' })
     .setTimestamp();
 
+function buildWarning(cfg) {
+    return brand()
+        .setColor(0xED4245)
+        .setDescription(
+            'This channel is a security trap designed to detect spam and malicious accounts.\n\n' +
+            '**Do not send any messages in this channel.** Sending a message will result in an automatic softban. You will be removed from the server, your recent messages will be deleted, and you will be allowed to rejoin.\n\n' +
+            'If you need assistance, contact our staff team elsewhere.'
+        )
+        .addFields({ name: 'Total Scams Stopped', value: String(cfg.totalScamsStopped ?? 0) });
+}
+
+// Serialize warning edits per guild so simultaneous detections cannot overwrite newer counts.
+const warningUpdates = new Map();
+function updateWarning(guild, cfg) {
+    const previous = warningUpdates.get(guild.id) ?? Promise.resolve();
+    const next = previous.catch(() => {}).then(async () => {
+        if (!cfg.warningMessageId || !cfg.channel) return;
+        const channel = await guild.channels.fetch(cfg.channel);
+        const warning = await channel.messages.fetch(cfg.warningMessageId);
+        await warning.edit({ embeds: [buildWarning(cfg)] });
+    }).catch(e => console.error('[PGScamCatcher] Warning update failed:', e.message));
+    warningUpdates.set(guild.id, next);
+    return next.finally(() => {
+        if (warningUpdates.get(guild.id) === next) warningUpdates.delete(guild.id);
+    });
+}
+
 // Slash Commands
 const data = new SlashCommandBuilder()
     .setName('scamcatcher')
@@ -120,18 +147,8 @@ async function execute(i) {
             );
         }
 
-        const warningEmbed = brand()
-            .setColor(0xED4245)
-            .setDescription(
-                'This channel is a security trap designed to detect spam and malicious accounts.\n\n' +
-                '**Do not send any messages in this channel.** Sending a message will result in an automatic softban. You will be removed from the server, your recent messages will be deleted, and you will be allowed to rejoin.\n\n' +
-                'If you need assistance, contact our staff team elsewhere.'
-            );
-
-        await channel.send({
-            embeds: [warningEmbed]
-        });
-
+        const warning = await channel.send({ embeds: [buildWarning(cfg)] });
+        cfg.warningMessageId = warning.id;
         cfg.channel = channel.id;
         cfg.enabled = true;
 
@@ -173,6 +190,10 @@ async function execute(i) {
                         value: cfg.channel
                             ? `<#${cfg.channel}>`
                             : 'Not set'
+                    },
+                    {
+                        name: 'Total Scams Stopped',
+                        value: String(cfg.totalScamsStopped ?? 0)
                     },
                     {
                         name: 'Logs',
@@ -303,6 +324,16 @@ function install(client) {
                 result = lastError
                     ? `URGENT: Unban failed; manually unban ${m.author.id}: ${lastError.message}`
                     : 'Softbanned (24-hour message cleanup requested; user unbanned)';
+
+                if (!lastError) {
+                    cfg.totalScamsStopped = (cfg.totalScamsStopped ?? 0) + 1;
+                    try {
+                        save();
+                    } catch (e) {
+                        console.error('[PGScamCatcher] Counter save failed:', e.message);
+                    }
+                    await updateWarning(m.guild, cfg);
+                }
             }
 
             // Moderation Log Embed
