@@ -1,3 +1,4 @@
+import { activity } from "./pgStore.js";
 import {
   ActionRowBuilder,
   AttachmentBuilder,
@@ -103,6 +104,7 @@ export async function claimTicket(interaction) {
   const claimedName = `${unclaimedName}-${artistName}`.slice(0, 100);
 
   await channel.setTopic(`${baseTopic} [CLAIMED_BY:${interaction.user.id}]`, `Ticket claimed by ${interaction.user.tag}`);
+  activity(interaction, "claim");
   if (channel.name !== claimedName) {
     await channel.setName(claimedName, `Ticket claimed by ${interaction.user.tag}`);
   }
@@ -291,6 +293,7 @@ export async function changeTicketStatus(interaction, status) {
     });
   }
 
+  if (status === "done") activity(interaction, "done");
   const labels = { active: "Active", hold: "On Hold", done: "Complete" };
   const colors = { active: 0x5865F2, hold: 0xFEE75C, done: 0x57F287 };
   const embed = new EmbedBuilder()

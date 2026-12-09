@@ -1,0 +1,4 @@
+import {read,change} from './pgStore.js';import {cmd,sub,opt,str,reply,requireManager,embed} from './pgCommon.js';
+export const command=cmd('pgstatus','Manage commission availability',sub('set','Set availability',opt('status','Availability',3,true,{choices:['Open','Limited','Closed'].map(x=>({name:x,value:x}))})),sub('show','View availability'),sub('panel','Post a live availability panel'));
+export const build=d=>embed('Commission availability',d.status);
+export async function run(i){const a=i.options.getSubcommand();if(a==='show')return reply(i,read(i.guildId).status);requireManager(i);if(a==='set'){change(i.guildId,d=>{d.status=str(i,'status');});return reply(i,'Status updated; panel refreshes within one minute.');}const m=await i.channel.send({embeds:[build(read(i.guildId))]});change(i.guildId,d=>{d.panels.status={channel:i.channelId,message:m.id};});return reply(i,'Panel posted.');}

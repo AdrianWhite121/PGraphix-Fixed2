@@ -1,0 +1,4 @@
+import {read} from './pgStore.js';import {cmd,reply,requireManager,money} from './pgCommon.js';
+export const command=cmd('pgrevenue','View recorded paid invoice revenue');
+export function totals(d,now=new Date()){const starts=[new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())),new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()-((now.getUTCDay()+6)%7))),new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),1)),new Date(Date.UTC(now.getUTCFullYear(),0,1))];return starts.map(s=>d.invoices.filter(x=>x.status==='paid'&&x.paidAt>=+s).reduce((n,x)=>n+x.paidCents,0));}
+export async function run(i){requireManager(i);return reply(i,['Today','Week','Month','Year'].map((s,j)=>`${s}: ${money(totals(read(i.guildId))[j])}`).join('\n')+'\nUTC; gross tracked invoices only, before fees/refunds.');}

@@ -1,0 +1,14 @@
+import { PermissionFlagsBits, EmbedBuilder, MessageFlags } from 'discord.js';
+import { ids } from './config.js';
+export const manager = i => i.memberPermissions?.has(PermissionFlagsBits.Administrator) || Boolean(i.member?.roles?.cache?.has(process.env.PG_MANAGEMENT_ROLE_ID || ids.qualityManagementRole));
+export const opt = (name,description,type=3,required=true,extra={})=>({name,description,type,required,...extra});
+export const sub = (name,description,...options)=>({name,description,type:1,options});
+export const cmd = (name,description,...options)=>({name,description,dm_permission:false,options});
+export const str = (i,n)=>i.options.getString(n,true);
+export const user = (i,n='member')=>i.options.getUser(n,true).id;
+export const reply = (i,content)=>i.deferred?i.editReply({content:String(content).slice(0,1950),allowedMentions:{parse:[]}}):i.reply({content:String(content).slice(0,1950),flags:MessageFlags.Ephemeral,allowedMentions:{parse:[]}});
+export const requireManager = i=>{if(!manager(i)) throw Error('Management permission required.');};
+export const money = n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n/100);
+export const embed = (title,description)=>new EmbedBuilder().setTitle(title).setDescription(String(description).slice(0,4000)||'No records.').setColor(0x2563eb).setFooter({text:'PGraphix Studio, LLC'}).setTimestamp();
+export const rows = (items,format)=>items.slice(-15).reverse().map(format).join('\n')||'No records.';
+export const find = (items,id)=>{const x=items.find(x=>x.id===id);if(!x)throw Error('Record not found.');return x;};

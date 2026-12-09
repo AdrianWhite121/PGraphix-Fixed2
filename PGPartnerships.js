@@ -1,0 +1,1 @@
+import {workflow} from './pgWorkflow.js';import {opt} from './pgCommon.js';const w=workflow('pgpartnerships','partnerships','partnership application',[opt('server','Community name')]);export const {command,run}=w;

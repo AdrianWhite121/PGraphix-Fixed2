@@ -1,3 +1,4 @@
+import { startBusiness } from "./pgBusiness.js";
 
 import "dotenv/config";
 import { ensureQualityPanel } from "./qualityControl.js";
@@ -101,6 +102,7 @@ client.once("ready", async () => {
     console.error("Failed to post quality control panel:", error)
   );
 
+  startBusiness(client);
   await updateQueueList(client);
 
   setInterval(

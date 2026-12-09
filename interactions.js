@@ -1,3 +1,4 @@
+import { handleBusiness } from "./pgBusiness.js";
 
 import { handleQualityButton, handleQualitySubmit } from "./qualityControl.js";
 import { hasStaffRole, replySafe } from "./permissions.js";
@@ -11,6 +12,7 @@ import { COMMISSION_MODAL_PREFIX, handleCommissionCommand, handleCommissionModal
 export function registerInteractionHandler(client) {
   client.on("interactionCreate", async (interaction) => {
     try {
+      if (await handleBusiness(interaction)) return;
 
       // PGScamCatcher is handled separately in index.js.
       if (

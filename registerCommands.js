@@ -1,3 +1,4 @@
+import { businessCommands } from "./pgBusiness.js";
 
 import { PermissionFlagsBits } from "discord.js";
 import { ids } from "./config.js";
@@ -5,6 +6,7 @@ import { commissionCommand } from "./commission.js";
 import scamcatcher from "./PGScamCatcher.cjs";
 
 export const commands = [
+  ...businessCommands,
   commissionCommand,
   scamcatcher.data.toJSON(),
   { name: "tos", description: "Post the commission purchase terms for members to accept." },
